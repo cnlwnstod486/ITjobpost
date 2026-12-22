@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>전산·IT 채용공고</title>
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --surface-muted: #efede7;
+      --ink: #141619;
+      --ink-sub: #434852;
+      --ink-muted: #737985;
+      --line: #e2dfd7;
+      --accent: #0f766e;
+      --accent-soft: #e6f4f1;
+      --accent-ink: #0d5c56;
+      --urgent: #e11d48;
+      --urgent-soft: #fff1f2;
+      --urgent-ink: #be123c;
+      --new-bg: #ecfdf5;
+      --new-ink: #047857;
+      --intern-bg: #f3e8ff;
+      --intern-ink: #6d28d9;
+      --radius: 16px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0c0e12;
+        --surface: #151820;
+        --surface-muted: #1e222d;
+        --ink: #f3f4f6;
+        --ink-sub: #cbd5e1;
+        --ink-muted: #8b94a5;
+        --line: #272c38;
+        --accent: #14b8a6;
+        --accent-soft: rgba(20, 184, 166, 0.14);
+        --accent-ink: #5eead4;
+        --urgent: #fb7185;
+        --urgent-soft: rgba(244, 63, 94, 0.15);
+        --urgent-ink: #fda4af;
+        --new-bg: rgba(16, 185, 129, 0.15);
+        --new-ink: #6ee7b7;
+        --intern-bg: rgba(139, 92, 246, 0.18);
+        --intern-ink: #c4b5fd;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      line-height: 1.45; overflow-x: hidden;
+    }
+    .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 18px 14px calc(32px + env(safe-area-inset-bottom)); }
+
+    .hero {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 14px;
+    }
+    .hero-left { min-width: 0; }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: 4px; }
+    .hero h1 { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: -0.03em; }
+    .hero-meta { margin-top: 4px; font-size: 12px; color: var(--ink-muted); }
+    .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .action-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap;
+    }
+    .action-pill.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+    .action-pill.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
+
+    .seg-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px;
+      border-radius: 14px; background: var(--surface-muted); margin-bottom: 12px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--ink-sub); padding: 10px 12px;
+      border-radius: 10px; font-size: 14px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+    .seg-num { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--surface-muted); color: var(--ink-sub); }
+    .seg-btn.active .seg-num { background: var(--accent-soft); color: var(--accent-ink); }
+
+    .controls { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 13px; margin-bottom: 14px; }
+    .search-wrap { margin-bottom: 11px; }
+    .search-box {
+      width: 100%; padding: 10px 14px; border-radius: 11px; border: 1px solid var(--line);
+      background: var(--bg); color: var(--ink); font-size: 14px; outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+    .filter-block + .filter-block { margin-top: 9px; }
+    .filter-head { font-size: 11px; font-weight: 800; color: var(--ink-muted); margin-bottom: 6px; letter-spacing: 0.04em; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      padding: 6px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg);
+      color: var(--ink-sub); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .pill.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .pill.intern.active { background: #6d28d9; border-color: #6d28d9; }
+    .pill.new.active { background: #047857; border-color: #047857; }
+
+    .status-strip { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin: 6px 2px 12px; font-size: 13px; color: var(--ink-sub); }
+    .status-strip strong { color: var(--ink); }
+    .legend { display: flex; gap: 12px; font-size: 12px; color: var(--ink-muted); }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+
+    .sec-head { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 2px 10px; }
+    .sec-head h2 { margin: 0; font-size: 15px; font-weight: 800; }
+    .sec-head span { font-size: 12px; color: var(--ink-muted); }
+
+    .grid { display: grid; grid-template-columns: 1fr; gap: 11px; }
+    @media (min-width: 740px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 15px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
+    }
+    .card.urgent { border: 2px solid var(--urgent); background: linear-gradient(180deg, var(--urgent-soft) 0%, var(--surface) 44px); }
+    .card.done { opacity: 0.65; }
+
+    .card-row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: var(--surface-muted); color: var(--ink-sub); }
+    .tag.dday { background: var(--accent-soft); color: var(--accent-ink); }
+    .tag.dday.urgent { background: var(--urgent); color: #ffffff; }
+    .tag.new { background: var(--new-bg); color: var(--new-ink); }
+    .tag.intern { background: var(--intern-bg); color: var(--intern-ink); }
+    .save-btn {
+      border: 1px solid var(--line); background: var(--bg); color: var(--ink-muted);
+      border-radius: 8px; padding: 4px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .save-btn.on { background: var(--new-bg); border-color: var(--new-ink); color: var(--new-ink); }
+
+    .org { font-size: 13px; font-weight: 800; color: var(--accent-ink); }
+    .role { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; margin-top: 2px; word-break: keep-all; }
+    .raw-title { font-size: 12.5px; color: var(--ink-muted); margin-top: 3px; word-break: break-word; }
+
+    .spec-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px;
+      padding: 10px 11px; border-radius: 11px; background: var(--bg); border: 1px solid var(--line);
+    }
+    .spec { min-width: 0; }
+    .spec-k { display: block; font-size: 10.5px; font-weight: 700; color: var(--ink-muted); }
+    .spec-v { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink); line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+
+    .card-actions { display: flex; gap: 8px; margin-top: auto; }
+    .ext-link {
+      flex: 1; text-align: center; padding: 9px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+      text-decoration: none; border: 1px solid var(--line); background: var(--surface-muted); color: var(--ink);
+    }
+    .ext-link.site { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
+    .copy-link-btn {
+      flex: 0 0 auto; padding: 9px 11px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--line); background: var(--bg); color: var(--ink-sub); cursor: pointer;
+    }
+    .copy-link-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
+    .url-reveal {
+      margin-top: 6px; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--bg); color: var(--ink); font-size: 11.5px; width: 100%;
+      font-family: "JetBrains Mono", monospace; user-select: all; -webkit-user-select: all;
+    }
+
+    .cal-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 15px; margin-bottom: 16px; }
+    .cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .cal-title { font-size: 17px; font-weight: 900; }
+    .cal-matrix { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+    .cal-wd { text-align: center; font-size: 11.5px; font-weight: 800; color: var(--ink-muted); padding-bottom: 6px; }
+    .cal-day {
+      min-height: 82px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg);
+      padding: 5px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; min-width: 0; overflow: hidden;
+    }
+    .cal-day.blank { border-color: transparent; background: transparent; cursor: default; }
+    .cal-day.urgent { border: 1.5px solid var(--urgent); }
+    .cal-day.selected { border: 2px solid var(--accent); background: var(--accent-soft); }
+    .cal-head-row { display: flex; align-items: center; justify-content: space-between; gap: 2px; }
+    .cal-n { font-size: 12px; font-weight: 800; }
+    .cal-n.today { color: var(--accent-ink); text-decoration: underline; }
+    .cal-sum { font-size: 10px; font-weight: 800; color: var(--ink-muted); }
+    .cal-items { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .cal-item { display: flex; align-items: center; gap: 3px; font-size: 10.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cal-badge { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 4px; font-size: 9px; font-weight: 900; color: #fff; }
+    .cal-badge.start { background: #2563eb; }
+    .cal-badge.end { background: var(--urgent); }
+    .cal-co { overflow: hidden; text-overflow: ellipsis; color: var(--ink); font-weight: 600; }
+    .cal-more { font-size: 10px; font-weight: 800; color: var(--ink-muted); padding-left: 2px; }
+
+    .empty { text-align: center; padding: 36px 16px; border-radius: var(--radius); border: 1px dashed var(--line); background: var(--surface); color: var(--ink-muted); font-size: 14px; }
+    .footer-note { margin-top: 24px; padding: 13px 15px; border-radius: 12px; background: var(--surface-muted); font-size: 12px; color: var(--ink-sub); }
+    .footer-note ul { margin: 6px 0 0; padding-left: 18px; }
+    .footer-note li { margin-bottom: 3px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-left">
+        <div class="eyebrow">IT · DEV · SECURITY · DATA</div>
+        <h1>전산·IT 채용공고</h1>
+        <div class="hero-meta mono">UPDATED · 2026-12-22 08:14 KST</div>
+      </div>
+      <div class="hero-actions">
+        <button class="action-pill" id="toggleViewBtn" type="button">📅 채용달력</button>
+        <a class="action-pill primary" href="prompt:IT 채용공고 미니앱 지금 수동 업데이트해 줘.">🔄 업데이트</a>
+      </div>
+    </header>
+
+    <div class="seg-tabs">
+      <button class="seg-btn active" data-tab="public" type="button">
+        🏛️ 공기업·공공기관 <span class="seg-num mono" id="countPublic">53</span>
+      </button>
+      <button class="seg-btn" data-tab="private" type="button">
+        🏢 사기업 <span class="seg-num mono" id="countPrivate">1160</span>
+      </button>
+    </div>
+
+    <section class="controls">
+      <div class="search-wrap">
+        <input id="searchInput" class="search-box" type="search" placeholder="기관/회사명, 직무, 지역, 키워드 검색" />
+      </div>
+      <div class="filter-block">
+        <div class="filter-head">분야</div>
+        <div class="pills" id="fieldChips"></div>
+      </div>
+      <div class="filter-block">
+        <div class="filter-head">출처</div>
+        <div class="pills" id="sourceChips"></div>
+      </div>
+    </section>
+
+    <div class="status-strip">
+      <div id="summaryText"><strong>0건</strong> 표시 중</div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--urgent);"></span>마감 3일 이내</span>
+        <span><span class="dot" style="background:var(--new-ink);"></span>신규 공고</span>
+      </div>
+    </div>
+
+    <div id="calendarSection" hidden>
+      <div class="cal-panel">
+        <div class="cal-nav">
+          <button class="action-pill" type="button" id="prevMonthBtn">◀ 이전달</button>
+          <div class="cal-title" id="calTitle"></div>
+          <button class="action-pill" type="button" id="nextMonthBtn">다음달 ▶</button>
+        </div>
+        <div class="cal-matrix" id="calMatrix"></div>
+      </div>
+      <div class="sec-head" id="calDetailHead">
+        <h2 id="calDetailTitle"></h2>
+        <button class="action-pill" type="button" id="clearCalDateBtn" style="padding:4px 10px;font-size:12px;" hidden>전체 보기</button>
+      </div>
+    </div>
+
+    <div id="datedHead" class="sec-head"><h2>마감일 있는 공고 (<span id="datedCount">0</span>건)</h2><span>마감 임박 순</span></div>
+    <div id="datedGrid" class="grid"></div>
+
+    <div id="openHead" class="sec-head"><h2>채용 시 마감 · 상시채용 (<span id="openCount">0</span>건)</h2><span>고정 마감일 없음</span></div>
+    <div id="openGrid" class="grid"></div>
+
+    <div id="emptyState" class="empty" hidden>조건에 맞는 공고가 없어요. 검색어나 필터를 바꿔 보세요.</div>
+
+    <div id="cardPool" hidden>
+    </div>
+
+    <footer class="footer-note">
+      <strong>수집·표시 기준</strong>
+      <ul>
+        <li>기본 목록에는 인턴 공고가 숨겨져 있으며, 분야의 <strong>인턴</strong> 버튼을 누르면 인턴(전산/IT + 행정/사무) 공고만 표시됩니다.</li>
+        <li>마감 3일 이내(D-0 ~ D-3) 공고는 빨간 테두리로 강조되며, 마감일이 지난 공고는 자동으로 제외됩니다.</li>
+        <li>매일 오전 9시 새 공고만 증분 업데이트되며, 오른쪽 위 <strong>업데이트</strong> 버튼으로 즉시 수동 업데이트를 요청할 수 있습니다.</li>
+      </ul>
+    </footer>
+  </div>
+
+  
+  <script src="jobs_data.js"></script><script>
+    window.__initBoard = function () {
+      const FIELD_OPTIONS = ["전체", "전산", "IT", "개발", "AI", "데이터", "보안", "정보", "통신", "인턴", "신규등록"];
+      const PUBLIC_SOURCES = ["전체", "중앙공기업", "지방공기업", "대학/기타기관", "인턴", "알리오", "올공인"];
+      const PRIVATE_SOURCES = ["전체", "자소설", "링커리어", "인크루트"];
+
+      const now = new Date();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+      const allCards = Array.from(document.querySelectorAll("#cardPool > article.card"));
+      const state = {
+        tab: "public",
+        view: "list",
+        field: "전체",
+        source: "전체",
+        search: "",
+        calYear: now.getFullYear(),
+        calMonth: now.getMonth(),
+        selectedCalDate: null
+      };
+
+      // ── PC / 모바일 링크 자동 전환 (기기 감지, 상단 버튼 바 없음) ──
+      const LINK_CAFE_ID = "21737991";
+      function toMobileUrl(u) {
+        var m;
+        if ((m = u.match(/^https?:\/\/cafe\.naver\.com\/f-e\/cafes\/(\d+)\/articles\/(\d+)(.*)$/))) return "https://m.cafe.naver.com/ca-fe/web/cafes/" + m[1] + "/articles/" + m[2] + m[3];
+        if ((m = u.match(/^https?:\/\/cafe\.naver\.com\/studentstudyhard\/(\d+)(.*)$/))) return "https://m.cafe.naver.com/ca-fe/web/cafes/" + LINK_CAFE_ID + "/articles/" + m[1] + m[2];
+        if ((m = u.match(/^https?:\/\/job\.alio\.go\.kr\/recruitview\.do\?idx=(\d+)(.*)$/i))) return "https://job.alio.go.kr/mobile2021/recruit/recruitView.do?idx=" + m[1] + m[2];
+        if ((m = u.match(/^https?:\/\/job\.incruit\.com\/jobdb_info\/jobpost\.asp\?job=(\d+)(.*)$/i))) return "https://m.incruit.com/jobdb_info/jobpost.asp?job=" + m[1] + m[2];
+        return u;
+      }
+      function toPcUrl(u) {
+        var m;
+        if ((m = u.match(/^https?:\/\/m\.cafe\.naver\.com\/ca-fe\/web\/cafes\/(\d+)\/articles\/(\d+)(.*)$/))) return "https://cafe.naver.com/f-e/cafes/" + m[1] + "/articles/" + m[2] + m[3];
+        if ((m = u.match(/^https?:\/\/m\.cafe\.naver\.com\/studentstudyhard\/(\d+)(.*)$/))) return "https://cafe.naver.com/studentstudyhard/" + m[1] + m[2];
+        if ((m = u.match(/^https?:\/\/job\.alio\.go\.kr\/mobile2021\/recruit\/recruitView\.do\?idx=(\d+)(.*)$/i))) return "https://job.alio.go.kr/recruitview.do?idx=" + m[1] + m[2];
+        if ((m = u.match(/^https?:\/\/m\.incruit\.com\/jobdb_info\/jobpost\.asp\?job=(\d+)(.*)$/i))) return "https://job.incruit.com/jobdb_info/jobpost.asp?job=" + m[1] + m[2];
+        return u;
+      }
+      const linkEntries = [];
+      document.querySelectorAll("a.ext-link[href]").forEach(a => {
+        const cur = a.getAttribute("href") || "";
+        linkEntries.push({ el: a, isHref: true, pc: toPcUrl(cur), mobile: toMobileUrl(cur) });
+      });
+      document.querySelectorAll("[data-show-url]").forEach(b => {
+        const cur = b.dataset.showUrl || "";
+        linkEntries.push({ el: b, isHref: false, pc: toPcUrl(cur), mobile: toMobileUrl(cur) });
+      });
+      function detectMobile() {
+        return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 768;
+      }
+      function applyLinkMode(mode) {
+        linkEntries.forEach(item => {
+          const url = mode === "mobile" ? item.mobile : item.pc;
+          if (item.isHref) item.el.setAttribute("href", url);
+          else item.el.dataset.showUrl = url;
+        });
+        document.querySelectorAll(".url-reveal").forEach(box => {
+          const card = box.closest("article.card");
+          const btn = card && card.querySelector(".copy-link-btn[data-show-url]");
+          if (btn) box.value = btn.dataset.showUrl;
+        });
+      }
+      window.addEventListener("resize", () => {
+        applyLinkMode(detectMobile() ? "mobile" : "pc");
+      });
+      applyLinkMode(detectMobile() ? "mobile" : "pc");
+
+      function parseYMD(str) {
+        if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+        const [y, m, d] = str.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      }
+      function getDiffDays(endDate) {
+        const t = parseYMD(endDate);
+        if (!t) return null;
+        return Math.round((t - parseYMD(todayStr)) / 86400000);
+      }
+      function isChecked(key) {
+        try { return localStorage.getItem("checked_" + key) === "1"; } catch (e) { return false; }
+      }
+      function toggleChecked(key) {
+        try {
+          if (isChecked(key)) localStorage.removeItem("checked_" + key);
+          else localStorage.setItem("checked_" + key, "1");
+        } catch (e) {}
+        syncChecks();
+      }
+      function syncChecks() {
+        allCards.forEach(c => {
+          const key = c.dataset.ckey;
+          const on = isChecked(key);
+          c.classList.toggle("done", on);
+          const btn = c.querySelector(".save-btn");
+          if (btn) {
+            btn.classList.toggle("on", on);
+            btn.textContent = on ? "✓ 완료" : "체크";
+          }
+        });
+      }
+
+      function renderChips() {
+        document.getElementById("fieldChips").innerHTML = FIELD_OPTIONS.map(f => {
+          const cls = f === "인턴" ? "intern" : (f === "신규등록" ? "new" : "");
+          return `<button type="button" class="pill ${cls} ${state.field === f ? "active" : ""}" data-field="${f}">${f}</button>`;
+        }).join("");
+
+        const srcList = state.tab === "public" ? PUBLIC_SOURCES : PRIVATE_SOURCES;
+        if (!srcList.includes(state.source)) state.source = "전체";
+        document.getElementById("sourceChips").innerHTML = srcList.map(s =>
+          `<button type="button" class="pill ${state.source === s ? "active" : ""}" data-source="${s}">${s}</button>`
+        ).join("");
+      }
+
+      function matchesCard(c) {
+        if (c.dataset.tab !== state.tab) return false;
+        const isIntern = c.dataset.intern === "1";
+        const wantIntern = state.field === "인턴" || state.source === "인턴";
+        if (wantIntern) { if (!isIntern) return false; }
+        else { if (isIntern) return false; }
+
+        if (state.field !== "전체" && state.field !== "인턴") {
+          if (state.field === "신규등록") { if (c.dataset.new !== "1") return false; }
+          else if (!c.dataset.field.includes(state.field.toLowerCase())) return false;
+        }
+        if (state.source !== "전체") {
+          const srcs = (c.dataset.sources || "").split("|");
+          if (!srcs.includes(state.source)) return false;
+        }
+        const q = state.search.trim().toLowerCase();
+        if (q && !c.dataset.search.includes(q)) return false;
+        return true;
+      }
+
+      function renderCalendar(matched) {
+        const y = state.calYear, m = state.calMonth;
+        document.getElementById("calTitle").textContent = `${y}년 ${m + 1}월`;
+        const firstDay = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const byStart = {}, byEnd = {};
+        matched.forEach(c => {
+          const s = c.dataset.start;
+          if (s && /^\d{4}-\d{2}-\d{2}$/.test(s)) {
+            if (!byStart[s]) byStart[s] = [];
+            byStart[s].push(c);
+          }
+          if (c.dataset.dated === "1") {
+            const d = c.dataset.end;
+            if (!byEnd[d]) byEnd[d] = [];
+            byEnd[d].push(c);
+          }
+        });
+
+        let cells = `
+          <div class="cal-wd" style="color:var(--urgent);">일</div>
+          <div class="cal-wd">월</div><div class="cal-wd">화</div><div class="cal-wd">수</div>
+          <div class="cal-wd">목</div><div class="cal-wd">금</div>
+          <div class="cal-wd" style="color:var(--accent);">토</div>
+        `;
+        for (let i = 0; i < firstDay; i++) cells += `<div class="cal-day blank"></div>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ds = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          const sList = byStart[ds] || [];
+          const eList = byEnd[ds] || [];
+          const diff = getDiffDays(ds);
+          const urgent = eList.length > 0 && diff !== null && diff >= 0 && diff <= 3;
+          const items = [
+            ...eList.map(c => ({ kind: "end", label: "마", co: c.dataset.company || "" })),
+            ...sList.map(c => ({ kind: "start", label: "시", co: c.dataset.company || "" }))
+          ];
+          const maxShow = 3;
+          const shown = items.slice(0, maxShow).map(it =>
+            `<div class="cal-item"><span class="cal-badge ${it.kind}">${it.label}</span><span class="cal-co">${it.co.replace(/</g,"&lt;")}</span></div>`
+          ).join("");
+          const extra = items.length > maxShow ? `<div class="cal-more mono">+${items.length - maxShow}</div>` : "";
+          const sumTxt = items.length ? `<span class="cal-sum mono">${items.length}</span>` : "";
+          cells += `
+            <div class="cal-day ${urgent ? "urgent" : ""} ${state.selectedCalDate === ds ? "selected" : ""}" data-cal-date="${ds}">
+              <div class="cal-head-row"><span class="cal-n mono ${ds === todayStr ? "today" : ""}">${d}</span>${sumTxt}</div>
+              <div class="cal-items">${shown}${extra}</div>
+            </div>
+          `;
+        }
+        document.getElementById("calMatrix").innerHTML = cells;
+      }
+
+      function render() {
+        renderChips();
+        syncChecks();
+
+        const vb = document.getElementById("toggleViewBtn");
+        vb.textContent = state.view === "list" ? "📅 채용달력" : "📋 목록보기";
+        vb.classList.toggle("active", state.view === "calendar");
+        document.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
+
+        const matched = allCards.filter(matchesCard);
+        document.getElementById("summaryText").innerHTML = `<strong>${matched.length}건</strong> 표시 중`;
+
+        const calSec = document.getElementById("calendarSection");
+        const datedGrid = document.getElementById("datedGrid");
+        const openGrid = document.getElementById("openGrid");
+        const datedHead = document.getElementById("datedHead");
+        const openHead = document.getElementById("openHead");
+        const pool = document.getElementById("cardPool");
+        const empty = document.getElementById("emptyState");
+
+        // Move all back to pool first (preserves DOM nodes & static anchor links!)
+        allCards.forEach(c => pool.appendChild(c));
+
+        let datedCards = matched.filter(c => c.dataset.dated === "1");
+        const openCards = matched.filter(c => c.dataset.dated !== "1");
+
+        if (state.view === "calendar") {
+          calSec.hidden = false;
+          renderCalendar(matched);
+          const clearBtn = document.getElementById("clearCalDateBtn");
+          if (state.selectedCalDate) {
+            datedCards = matched.filter(c => c.dataset.start === state.selectedCalDate || (c.dataset.dated === "1" && c.dataset.end === state.selectedCalDate));
+            document.getElementById("calDetailTitle").textContent = `📅 ${state.selectedCalDate} 시작·마감 (${datedCards.length}건)`;
+            clearBtn.hidden = false;
+          } else {
+            const prefix = `${state.calYear}-${String(state.calMonth + 1).padStart(2, "0")}-`;
+            datedCards = datedCards.filter(c => c.dataset.end.startsWith(prefix) || (c.dataset.start || "").startsWith(prefix));
+            document.getElementById("calDetailTitle").textContent = `${state.calYear}년 ${state.calMonth + 1}월 공고 (${datedCards.length}건)`;
+            clearBtn.hidden = true;
+          }
+          datedHead.hidden = true;
+        } else {
+          calSec.hidden = true;
+          datedHead.hidden = datedCards.length === 0;
+          document.getElementById("datedCount").textContent = datedCards.length;
+        }
+
+        datedCards.forEach(c => datedGrid.appendChild(c));
+        datedGrid.hidden = datedCards.length === 0;
+
+        openHead.hidden = openCards.length === 0;
+        document.getElementById("openCount").textContent = openCards.length;
+        openCards.forEach(c => openGrid.appendChild(c));
+        openGrid.hidden = openCards.length === 0;
+
+        empty.hidden = (datedCards.length + openCards.length) > 0;
+      }
+
+      document.querySelectorAll(".seg-btn").forEach(b => b.addEventListener("click", () => {
+        state.tab = b.dataset.tab; state.source = "전체"; state.selectedCalDate = null; render();
+      }));
+      document.getElementById("toggleViewBtn").addEventListener("click", () => {
+        state.view = state.view === "list" ? "calendar" : "list"; state.selectedCalDate = null; render();
+      });
+      document.getElementById("searchInput").addEventListener("input", e => { state.search = e.target.value; render(); });
+      document.getElementById("fieldChips").addEventListener("click", e => {
+        const b = e.target.closest("[data-field]"); if (!b) return;
+        state.field = b.dataset.field;
+        if (state.source === "인턴" && state.field !== "인턴") state.source = "전체";
+        render();
+      });
+      document.getElementById("sourceChips").addEventListener("click", e => {
+        const b = e.target.closest("[data-source]"); if (!b) return;
+        state.source = b.dataset.source;
+        if (state.source === "인턴") state.field = "인턴";
+        render();
+      });
+      document.addEventListener("click", e => {
+        const cb = e.target.closest("[data-check]");
+        if (cb) { toggleChecked(cb.dataset.check); return; }
+        const cc = e.target.closest("[data-cal-date]");
+        if (cc) { const d = cc.dataset.calDate; state.selectedCalDate = state.selectedCalDate === d ? null : d; render(); return; }
+        if (e.target.id === "prevMonthBtn") { state.calMonth -= 1; if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; } state.selectedCalDate = null; render(); return; }
+        if (e.target.id === "nextMonthBtn") { state.calMonth += 1; if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; } state.selectedCalDate = null; render(); return; }
+        if (e.target.id === "clearCalDateBtn") { state.selectedCalDate = null; render(); return; }
+        const urlBtn = e.target.closest("[data-show-url]");
+        if (urlBtn) {
+          const card = urlBtn.closest("article.card");
+          let box = card.querySelector(".url-reveal");
+          if (box) {
+            box.remove();
+            urlBtn.classList.remove("active");
+          } else {
+            box = document.createElement("input");
+            box.type = "text";
+            box.readOnly = true;
+            box.className = "url-reveal";
+            box.value = urlBtn.dataset.showUrl;
+            box.addEventListener("click", () => box.select());
+            card.appendChild(box);
+            urlBtn.classList.add("active");
+            box.focus();
+            box.select();
+          }
+        }
+      });
+      render();
+    };
+  </script>
+  <script>
+    (async function () {
+      try {
+        var b64 = (window.__JOBS_GZ_B64 || "").replace(/\s+/g, "");
+        var bin = atob(b64);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        var text = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+        document.getElementById("cardPool").innerHTML = text;
+      } catch (e) { console.error("card decode failed", e); }
+      window.__initBoard();
+    })();
+  </script>
+</body>
+</html>
