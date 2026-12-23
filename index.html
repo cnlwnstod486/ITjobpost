@@ -23,6 +23,8 @@
       --new-ink: #047857;
       --intern-bg: #f3e8ff;
       --intern-ink: #6d28d9;
+      --pre-bg: #e0ecff;
+      --pre-ink: #1d4ed8;
       --radius: 16px;
     }
     @media (prefers-color-scheme: dark) {
@@ -44,6 +46,8 @@
         --new-ink: #6ee7b7;
         --intern-bg: rgba(139, 92, 246, 0.18);
         --intern-ink: #c4b5fd;
+        --pre-bg: rgba(59, 130, 246, 0.18);
+        --pre-ink: #93c5fd;
       }
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -147,6 +151,44 @@
     .spec-k { display: block; font-size: 10.5px; font-weight: 700; color: var(--ink-muted); }
     .spec-v { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink); line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
 
+    /* 공기업·공공기관 상세 카드 — 상단 정보 + 직무별 분리 블록 */
+    .card.pub-detail { gap: 11px; }
+    .pub-head { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .pub-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; color: var(--ink); }
+    .pub-period { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 7px; font-size: 12.5px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+    .pub-period-k { font-size: 10.5px; font-weight: 800; color: var(--ink-muted); }
+    .pub-period .mono { font-size: 12px; word-break: keep-all; overflow-wrap: anywhere; }
+    .tag.dday.pre { background: var(--pre-bg); color: var(--pre-ink); }
+    .tag.dday.open { background: var(--accent-soft); color: var(--accent-ink); }
+    .tag.dday.urgent { background: var(--urgent); color: #ffffff; }
+    .pos-list { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .pos-block {
+      border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 12px;
+      background: var(--bg); padding: 11px 12px 12px; min-width: 0;
+    }
+    .pos-head { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px dashed var(--line); margin-bottom: 8px; }
+    .pos-num {
+      flex: 0 0 auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 7px;
+      background: var(--accent); color: #ffffff; font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .pos-name { flex: 1 1 170px; min-width: 0; font-size: 14.5px; font-weight: 800; line-height: 1.4; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; color: var(--ink); }
+    .pos-hc {
+      flex: 0 0 auto; font-size: 13px; font-weight: 900; color: var(--accent-ink);
+      background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 999px;
+      padding: 2px 10px; white-space: nowrap;
+    }
+    .pos-rows { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .pos-row { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .pos-k { font-size: 10.5px; font-weight: 800; color: var(--ink-muted); letter-spacing: 0.02em; }
+    .pos-v { font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+    .pos-notes { padding-top: 7px; border-top: 1px solid var(--line); }
+    .pos-notes .pos-v { color: var(--ink-sub); }
+    @media (min-width: 560px) {
+      .pos-row { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 2px 10px; align-items: start; }
+      .pos-k { padding-top: 1px; }
+    }
+
     .card-actions { display: flex; gap: 8px; margin-top: auto; }
     .ext-link {
       flex: 1; text-align: center; padding: 9px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
@@ -200,7 +242,7 @@
       <div class="hero-left">
         <div class="eyebrow">IT · DEV · SECURITY · DATA</div>
         <h1>전산·IT 채용공고</h1>
-        <div class="hero-meta mono">UPDATED · 2026-12-23 09:35 KST</div>
+        <div class="hero-meta mono">UPDATED · 2026-12-23 11:55 KST</div>
       </div>
       <div class="hero-actions">
         <button class="action-pill" id="toggleViewBtn" type="button">📅 채용달력</button>
@@ -210,7 +252,7 @@
 
     <div class="seg-tabs">
       <button class="seg-btn active" data-tab="public" type="button">
-        🏛️ 공기업·공공기관 <span class="seg-num mono" id="countPublic">59</span>
+        🏛️ 공기업·공공기관 <span class="seg-num mono" id="countPublic">58</span>
       </button>
       <button class="seg-btn" data-tab="private" type="button">
         🏢 사기업 <span class="seg-num mono" id="countPrivate">1209</span>
