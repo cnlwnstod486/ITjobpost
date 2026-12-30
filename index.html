@@ -587,7 +587,7 @@
       }
 
       document.querySelectorAll(".seg-btn").forEach(b => b.addEventListener("click", () => {
-        state.tab = b.dataset.tab; state.source = "전체"; state.selectedCalDate = null; render();
+        state.tab = b.dataset.tab; state.source = "전체"; state.region = "all"; state.selectedCalDate = null; render();
       }));
       document.getElementById("toggleViewBtn").addEventListener("click", () => {
         state.view = state.view === "list" ? "calendar" : "list"; state.selectedCalDate = null; render();
