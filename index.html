@@ -70,6 +70,7 @@
       --shadow-btn: 0 8px 18px -10px rgba(20, 20, 19, 0.45);
       --shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.06), 0 3px 8px -4px rgba(0, 0, 0, 0.12);
       --ring: 0 0 0 4px rgba(15, 118, 110, 0.16);
+      --flash: rgba(15, 118, 110, 0.5);
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     @media (prefers-color-scheme: dark) {
@@ -134,6 +135,7 @@
         --shadow-btn: 0 8px 18px -10px rgba(0, 0, 0, 0.8);
         --shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.5), 0 3px 8px -4px rgba(0, 0, 0, 0.6);
         --ring: 0 0 0 4px rgba(20, 184, 166, 0.22);
+        --flash: rgba(20, 184, 166, 0.55);
       }
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -244,7 +246,7 @@
     @media (min-width: 740px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } }
     .card {
       position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-      padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; box-shadow: var(--shadow-card);
+      padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; box-shadow: var(--shadow-card); scroll-margin-top: 14px;
       transition: border-color 0.36s var(--ease), box-shadow 0.36s var(--ease), transform 0.36s var(--ease), opacity 0.36s var(--ease);
     }
     @media (min-width: 740px) { .card { padding: 24px; border-radius: 18px; gap: 14px; } }
@@ -404,6 +406,56 @@
     .tag.cal-kind.end { background: var(--rose-bg); color: var(--rose-ink); box-shadow: inset 0 0 0 1px var(--rose-line); }
     .tag.cal-kind.end::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--rose-ink); margin-right: 1px; }
 
+    /* 채용달력 날짜 클릭 → 컴팩트 요약 팝업(달력 위에 floating) */
+    .cal-pop {
+      position: fixed; z-index: 70; left: 0; right: 0; margin: 0 auto;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      width: min(560px, calc(100vw - 20px));
+      max-height: min(48vh, 420px);
+      display: flex; flex-direction: column; min-width: 0;
+      background: var(--surface); border: 1px solid var(--line-strong); border-radius: 18px;
+      box-shadow: var(--shadow-pop), 0 0 0 1px var(--line-faint);
+      overflow: hidden; animation: calPopIn 0.3s var(--ease);
+    }
+    @media (min-width: 740px) { .cal-pop { bottom: 20px; max-height: min(45vh, 360px); } }
+    @keyframes calPopIn { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: none; } }
+    .cal-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px 10px; border-bottom: 1px solid var(--line); flex: 0 0 auto; }
+    .cal-pop-headtext { min-width: 0; }
+    .cal-pop-title { font-size: 14px; font-weight: 750; letter-spacing: -0.015em; color: var(--ink-strong); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cal-pop-sub { margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--ink-muted); }
+    .cal-pop-close {
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex: 0 0 auto; min-height: 32px; padding: 5px 10px;
+      border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink-sub);
+      font-family: inherit; font-size: 11.5px; font-weight: 650; cursor: pointer;
+      transition: background 0.24s var(--ease), color 0.24s var(--ease), border-color 0.24s var(--ease), transform 0.24s var(--ease);
+    }
+    .cal-pop-close .ic { width: 12px; height: 12px; stroke-width: 2.2; }
+    .cal-pop-close:hover { background: var(--surface-2); color: var(--ink); }
+    .cal-pop-close:active { transform: scale(0.985); }
+    .cal-pop-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 3px 0 5px; }
+    .cal-pop-row {
+      display: flex; align-items: center; gap: 7px; width: 100%; min-width: 0; min-height: 33px; padding: 5px 14px;
+      border: 0; background: transparent; color: var(--ink); text-align: left; font-family: inherit; font-size: 12.5px; line-height: 1.3; cursor: pointer;
+      transition: background 0.18s var(--ease);
+    }
+    .cal-pop-row:hover { background: var(--surface-2); }
+    .cal-pop-row:active { background: var(--surface-3); }
+    .cal-pop-row:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+    .cal-pop-badges { display: inline-flex; gap: 3px; flex: 0 0 auto; }
+    .cal-pop-badge { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 5px; font-size: 9.5px; font-weight: 750; line-height: 1; letter-spacing: 0; }
+    .cal-pop-badge.start { background: var(--badge-start); color: var(--badge-start-ink); }
+    .cal-pop-badge.end { background: var(--badge-end); color: var(--badge-end-ink); }
+    .cal-pop-co { flex: 0 1 auto; min-width: 0; max-width: 66%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 750; letter-spacing: -0.014em; color: var(--ink-strong); }
+    .cal-pop-role { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 500; color: var(--ink-muted); }
+    .cal-pop-hc { flex: 0 0 auto; font-size: 11px; font-weight: 750; color: var(--accent-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cal-pop-empty { padding: 22px 14px; text-align: center; font-size: 12px; color: var(--ink-muted); }
+    @keyframes cardFlash {
+      0% { box-shadow: 0 0 0 0 var(--flash), var(--shadow-card); }
+      30% { box-shadow: 0 0 0 4px var(--flash), var(--shadow-pop); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0), var(--shadow-card); }
+    }
+    .card.flash { animation: cardFlash 1.6s var(--ease); }
+
     .empty { text-align: center; padding: 48px 16px; border-radius: 16px; border: 1px dashed var(--line-strong); background: transparent; color: var(--ink-muted); font-size: 13px; }
     .footer-note { margin-top: 36px; padding: 20px 2px 0; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-muted); line-height: 1.65; }
     .footer-note strong { color: var(--ink-sub); font-size: 12px; font-weight: 650; }
@@ -438,6 +490,7 @@
     <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
     <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.5 13.7 9l5.5 1.7-5.5 1.7L12 18l-1.7-5.6L4.8 10.7 10.3 9 12 3.5Z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   </svg>
 
   <div class="wrap">
@@ -497,6 +550,16 @@
           <button class="action-pill" type="button" id="nextMonthBtn"><span>다음달</span><svg class="ic"><use href="#i-chev-right"/></svg></button>
         </div>
         <div class="cal-matrix" id="calMatrix"></div>
+        <aside class="cal-pop" id="calPop" aria-label="선택한 날짜 공고 요약" hidden>
+          <div class="cal-pop-head">
+            <div class="cal-pop-headtext">
+              <div class="cal-pop-title" id="calPopTitle"></div>
+              <div class="cal-pop-sub mono" id="calPopSub"></div>
+            </div>
+            <button type="button" class="cal-pop-close" id="calPopClose"><svg class="ic"><use href="#i-x"/></svg><span>닫기</span></button>
+          </div>
+          <div class="cal-pop-list" id="calPopList"></div>
+        </aside>
       </div>
       <div class="sec-head" id="calDetailHead">
         <h2 id="calDetailTitle"></h2>
@@ -547,7 +610,8 @@
       const now = new Date();
       const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
-      let prevCalSel = null;
+      let calPopLastSig = null;
+      let flashTimer = null;
       const allCards = Array.from(document.querySelectorAll("#cardPool > article.card"));
       const state = {
         tab: "public",
@@ -558,7 +622,8 @@
         search: "",
         calYear: now.getFullYear(),
         calMonth: now.getMonth(),
-        selectedCalDate: null
+        selectedCalDate: null,
+        calPopOpen: false
       };
 
       // ── PC / 모바일 링크 자동 전환 (기기 감지, 상단 버튼 바 없음) ──
@@ -739,6 +804,60 @@
         document.getElementById("calMatrix").innerHTML = cells;
       }
 
+      function escPop(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function renderCalPop(items, selD) {
+        const pop = document.getElementById("calPop");
+        const open = state.view === "calendar" && !!selD && !!state.calPopOpen;
+        if (!open) { pop.hidden = true; return; }
+        pop.hidden = false;
+        const selYmd = selD.split("-").map(Number);
+        const wdName = ["일", "월", "화", "수", "목", "금", "토"][new Date(selYmd[0], selYmd[1] - 1, selYmd[2]).getDay()];
+        const nStart = items.filter(c => c.dataset.start === selD).length;
+        const nEnd = items.filter(c => c.dataset.dated === "1" && c.dataset.end === selD).length;
+        document.getElementById("calPopTitle").textContent = `${selD} (${wdName}) · 총 ${items.length}건`;
+        document.getElementById("calPopSub").textContent = `시작 ${nStart} · 마감 ${nEnd}`;
+        const ordered = items.slice().sort((a, b) => {
+          const ae = a.dataset.dated === "1" && a.dataset.end === selD;
+          const be = b.dataset.dated === "1" && b.dataset.end === selD;
+          return ae === be ? 0 : (ae ? -1 : 1);
+        });
+        const sig = selD + "|" + ordered.map(c => c.dataset.idx).join(",");
+        if (sig === calPopLastSig) return;
+        calPopLastSig = sig;
+        const list = document.getElementById("calPopList");
+        list.innerHTML = ordered.map(c => {
+          const isE = c.dataset.dated === "1" && c.dataset.end === selD;
+          const isS = c.dataset.start === selD;
+          let badges = "";
+          if (isE) badges += '<span class="cal-pop-badge end">마</span>';
+          if (isS) badges += '<span class="cal-pop-badge start">시</span>';
+          const role = c.dataset.role || "";
+          const hc = c.dataset.hc || "";
+          return `<button type="button" class="cal-pop-row" data-cal-row="${c.dataset.idx}">` +
+            `<span class="cal-pop-badges">${badges}</span>` +
+            `<span class="cal-pop-co">${escPop(c.dataset.company || "")}</span>` +
+            (role ? `<span class="cal-pop-role">${escPop(role)}</span>` : '<span class="cal-pop-role"></span>') +
+            (hc ? `<span class="cal-pop-hc">${escPop(hc)}</span>` : "") +
+            `</button>`;
+        }).join("") || '<div class="cal-pop-empty">이 날짜에 표시할 공고가 없어요.</div>';
+        list.scrollTop = 0;
+      }
+      function jumpToCard(idx) {
+        const card = allCards.find(c => c.dataset.idx === idx);
+        if (!card) return;
+        state.calPopOpen = false;
+        render();
+        const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (card.scrollIntoView) card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+        card.classList.remove("flash");
+        void card.offsetWidth;
+        card.classList.add("flash");
+        if (flashTimer) clearTimeout(flashTimer);
+        flashTimer = setTimeout(() => card.classList.remove("flash"), 1700);
+      }
+
       function render() {
         renderChips();
         syncChecks();
@@ -812,16 +931,12 @@
           });
         }
 
-        // 날짜를 새로 선택하면 전체 리스트가 바로 보이도록 상세 헤더로 부드럽게 이동
-        const calSelNow = state.view === "calendar" ? (state.selectedCalDate || null) : null;
-        if (calSelNow && calSelNow !== prevCalSel) {
-          const dh = document.getElementById("calDetailHead");
-          if (dh && dh.scrollIntoView) {
-            const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            dh.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-          }
+        // 날짜 선택 시 자동 스크롤 없이 달력 자리에서 컴팩트 요약 팝업을 띄운다
+        if (state.view === "calendar") {
+          renderCalPop(datedCards, state.selectedCalDate);
+        } else {
+          document.getElementById("calPop").hidden = true;
         }
-        prevCalSel = calSelNow;
 
         openHead.hidden = openCards.length === 0;
         document.getElementById("openCount").textContent = openCards.length;
@@ -832,10 +947,10 @@
       }
 
       document.querySelectorAll(".seg-btn").forEach(b => b.addEventListener("click", () => {
-        state.tab = b.dataset.tab; state.source = "전체"; state.region = "all"; state.selectedCalDate = null; render();
+        state.tab = b.dataset.tab; state.source = "전체"; state.region = "all"; state.selectedCalDate = null; state.calPopOpen = false; render();
       }));
       document.getElementById("toggleViewBtn").addEventListener("click", () => {
-        state.view = state.view === "list" ? "calendar" : "list"; state.selectedCalDate = null; render();
+        state.view = state.view === "list" ? "calendar" : "list"; state.selectedCalDate = null; state.calPopOpen = false; render();
       });
       document.getElementById("searchInput").addEventListener("input", e => { state.search = e.target.value; render(); });
       document.getElementById("fieldChips").addEventListener("click", e => {
@@ -859,10 +974,22 @@
         const cb = e.target.closest("[data-check]");
         if (cb) { toggleChecked(cb.dataset.check); return; }
         const cc = e.target.closest("[data-cal-date]");
-        if (cc) { const d = cc.dataset.calDate; state.selectedCalDate = state.selectedCalDate === d ? null : d; render(); return; }
-        if (e.target.closest("#prevMonthBtn")) { state.calMonth -= 1; if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; } state.selectedCalDate = null; render(); return; }
-        if (e.target.closest("#nextMonthBtn")) { state.calMonth += 1; if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; } state.selectedCalDate = null; render(); return; }
-        if (e.target.closest("#clearCalDateBtn")) { state.selectedCalDate = null; render(); return; }
+        if (cc) {
+          const d = cc.dataset.calDate;
+          if (state.selectedCalDate === d) {
+            if (state.calPopOpen) { state.selectedCalDate = null; state.calPopOpen = false; }
+            else { state.calPopOpen = true; }
+          } else {
+            state.selectedCalDate = d; state.calPopOpen = true;
+          }
+          render(); return;
+        }
+        const popRow = e.target.closest("[data-cal-row]");
+        if (popRow) { jumpToCard(popRow.dataset.calRow); return; }
+        if (e.target.closest("#calPopClose")) { state.selectedCalDate = null; state.calPopOpen = false; render(); return; }
+        if (e.target.closest("#prevMonthBtn")) { state.calMonth -= 1; if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; } state.selectedCalDate = null; state.calPopOpen = false; render(); return; }
+        if (e.target.closest("#nextMonthBtn")) { state.calMonth += 1; if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; } state.selectedCalDate = null; state.calPopOpen = false; render(); return; }
+        if (e.target.closest("#clearCalDateBtn")) { state.selectedCalDate = null; state.calPopOpen = false; render(); return; }
         const urlBtn = e.target.closest("[data-show-url]");
         if (urlBtn) {
           const card = urlBtn.closest("article.card");
