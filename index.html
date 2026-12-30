@@ -315,7 +315,7 @@
       <strong>수집·표시 기준</strong>
       <ul>
         <li>기본 목록에는 인턴 공고가 숨겨져 있으며, 분야의 <strong>인턴</strong> 버튼을 누르면 인턴(전산/IT + 행정/사무) 공고만 표시됩니다.</li>
-        <li>사기업 탭은 <strong>지역</strong> 필터가 기본 <strong>서울·경기</strong>로 선택되어 있으며, <strong>서울</strong>·<strong>경기</strong>·<strong>전체</strong>로 바꿀 수 있습니다. 근무지가 <strong>원문 확인</strong>이거나 서울·경기가 아닌 공고는 <strong>전체</strong>에서만 보입니다.</li>
+        <li>사기업 탭은 <strong>지역</strong> 필터가 기본 <strong>전체</strong>로 표시되며, <strong>서울·경기</strong>·<strong>서울</strong>·<strong>경기</strong>를 누르면 해당 지역 공고만 보입니다. 근무지가 <strong>원문 확인</strong>이거나 서울·경기가 아닌 공고는 <strong>전체</strong>에서만 보입니다.</li>
         <li>마감 3일 이내(D-0 ~ D-3) 공고는 빨간 테두리로 강조되며, 마감일이 지난 공고는 자동으로 제외됩니다.</li>
         <li>매일 오전 9시 새 공고만 증분 업데이트되며, 오른쪽 위 <strong>업데이트</strong> 버튼으로 즉시 수동 업데이트를 요청할 수 있습니다.</li>
       </ul>
@@ -329,10 +329,10 @@
       const PUBLIC_SOURCES = ["전체", "중앙공기업", "지방공기업", "대학/기타기관", "인턴", "알리오", "올공인"];
       const PRIVATE_SOURCES = ["전체", "자소설", "링커리어", "인크루트"];
       const REGION_OPTIONS = [
+        { key: "all", label: "전체" },
         { key: "seoul_gyeonggi", label: "서울·경기" },
         { key: "seoul", label: "서울" },
-        { key: "gyeonggi", label: "경기" },
-        { key: "all", label: "전체" }
+        { key: "gyeonggi", label: "경기" }
       ];
 
       const now = new Date();
@@ -344,7 +344,7 @@
         view: "list",
         field: "전체",
         source: "전체",
-        region: "seoul_gyeonggi",
+        region: "all",
         search: "",
         calYear: now.getFullYear(),
         calMonth: now.getMonth(),
