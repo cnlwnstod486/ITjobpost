@@ -353,6 +353,12 @@
     .cal-badge.end { background: var(--badge-end); }
     .cal-co { overflow: hidden; text-overflow: ellipsis; color: var(--ink); font-weight: 500; }
     .cal-more { font-size: 10px; font-weight: 650; color: var(--ink-muted); padding-left: 2px; }
+    #calDetailHead { scroll-margin-top: 14px; }
+    .cal-detail-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .cal-detail-meta { font-size: 11.5px; color: var(--ink-muted); }
+    .tag.cal-kind.start { background: var(--steel-bg); color: var(--steel-ink); }
+    .tag.cal-kind.end { background: var(--rose-bg); color: var(--rose-ink); box-shadow: inset 0 0 0 1px var(--rose-line); }
+    .tag.cal-kind.end::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--rose-ink); margin-right: 1px; }
 
     .empty { text-align: center; padding: 48px 16px; border-radius: 16px; border: 1px dashed var(--line-strong); background: transparent; color: var(--ink-muted); font-size: 13px; }
     .footer-note { margin-top: 36px; padding: 20px 2px 0; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-muted); line-height: 1.65; }
@@ -450,7 +456,10 @@
       </div>
       <div class="sec-head" id="calDetailHead">
         <h2 id="calDetailTitle"></h2>
-        <button class="action-pill" type="button" id="clearCalDateBtn" style="min-height:30px;padding:4px 10px;font-size:11.5px;" hidden>전체 보기</button>
+        <div class="cal-detail-tools">
+          <span class="cal-detail-meta mono" id="calDetailMeta"></span>
+          <button class="action-pill" type="button" id="clearCalDateBtn" style="min-height:30px;padding:4px 10px;font-size:11.5px;" hidden>월 전체 보기</button>
+        </div>
       </div>
     </div>
 
@@ -494,6 +503,7 @@
       const now = new Date();
       const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
+      let prevCalSel = null;
       const allCards = Array.from(document.querySelectorAll("#cardPool > article.card"));
       const state = {
         tab: "public",
@@ -709,20 +719,29 @@
         allCards.forEach(c => pool.appendChild(c));
 
         let datedCards = matched.filter(c => c.dataset.dated === "1");
-        const openCards = matched.filter(c => c.dataset.dated !== "1");
+        let openCards = matched.filter(c => c.dataset.dated !== "1");
 
         if (state.view === "calendar") {
           calSec.hidden = false;
           renderCalendar(matched);
           const clearBtn = document.getElementById("clearCalDateBtn");
+          const detailMeta = document.getElementById("calDetailMeta");
           if (state.selectedCalDate) {
             datedCards = matched.filter(c => c.dataset.start === state.selectedCalDate || (c.dataset.dated === "1" && c.dataset.end === state.selectedCalDate));
-            document.getElementById("calDetailTitle").textContent = `${state.selectedCalDate} 시작·마감 (${datedCards.length}건)`;
+            // 선택한 날짜 상세에는 그 날짜의 공고만 — 상시채용 섹션과 겹치지 않도록 비운다
+            openCards = [];
+            const selYmd = state.selectedCalDate.split("-").map(Number);
+            const wdName = ["일", "월", "화", "수", "목", "금", "토"][new Date(selYmd[0], selYmd[1] - 1, selYmd[2]).getDay()];
+            const nStart = datedCards.filter(c => c.dataset.start === state.selectedCalDate).length;
+            const nEnd = datedCards.filter(c => c.dataset.dated === "1" && c.dataset.end === state.selectedCalDate).length;
+            document.getElementById("calDetailTitle").textContent = `${state.selectedCalDate} (${wdName}) 전체 ${datedCards.length}건`;
+            if (detailMeta) detailMeta.textContent = [nStart ? `시작 ${nStart}` : "", nEnd ? `마감 ${nEnd}` : ""].filter(Boolean).join(" · ");
             clearBtn.hidden = false;
           } else {
             const prefix = `${state.calYear}-${String(state.calMonth + 1).padStart(2, "0")}-`;
             datedCards = datedCards.filter(c => c.dataset.end.startsWith(prefix) || (c.dataset.start || "").startsWith(prefix));
             document.getElementById("calDetailTitle").textContent = `${state.calYear}년 ${state.calMonth + 1}월 공고 (${datedCards.length}건)`;
+            if (detailMeta) detailMeta.textContent = "";
             clearBtn.hidden = true;
           }
           datedHead.hidden = true;
@@ -734,6 +753,31 @@
 
         datedCards.forEach(c => datedGrid.appendChild(c));
         datedGrid.hidden = datedCards.length === 0;
+
+        // 선택한 날짜 상세: 카드마다 시작/마감 구분 태그를 붙인다(달력 뷰 선택 시에만)
+        document.querySelectorAll("article.card .cal-kind").forEach(el => el.remove());
+        if (state.view === "calendar" && state.selectedCalDate) {
+          const selD = state.selectedCalDate;
+          datedCards.forEach(c => {
+            const row = c.querySelector(".tag-row");
+            if (!row) return;
+            const isE = c.dataset.dated === "1" && c.dataset.end === selD;
+            const isS = c.dataset.start === selD;
+            if (isE) { const t = document.createElement("span"); t.className = "tag cal-kind end"; t.textContent = "마감"; row.insertBefore(t, row.firstChild); }
+            if (isS) { const t = document.createElement("span"); t.className = "tag cal-kind start"; t.textContent = "시작"; row.insertBefore(t, row.firstChild); }
+          });
+        }
+
+        // 날짜를 새로 선택하면 전체 리스트가 바로 보이도록 상세 헤더로 부드럽게 이동
+        const calSelNow = state.view === "calendar" ? (state.selectedCalDate || null) : null;
+        if (calSelNow && calSelNow !== prevCalSel) {
+          const dh = document.getElementById("calDetailHead");
+          if (dh && dh.scrollIntoView) {
+            const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            dh.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+          }
+        }
+        prevCalSel = calSelNow;
 
         openHead.hidden = openCards.length === 0;
         document.getElementById("openCount").textContent = openCards.length;
